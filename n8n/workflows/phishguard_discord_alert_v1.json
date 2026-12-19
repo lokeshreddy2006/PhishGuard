@@ -1,0 +1,183 @@
+{
+  "name": "PhishGuard Discord Alert v1.0",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false,
+    "executionTimeout": 5
+  },
+  "nodes": [
+    {
+      "id": "node-discord-webhook-trigger",
+      "name": "Discord Alert Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        180,
+        300
+      ],
+      "webhookId": "phishguard-discord-alert-v1",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "phishguard-discord-alert",
+        "responseMode": "responseNode"
+      }
+    },
+    {
+      "id": "node-sanitize-discord-payload",
+      "name": "Sanitize Alert Metadata",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        420,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const item = $input.first()?.json ?? {};\nconst headers = Object.fromEntries(\n  Object.entries(item.headers ?? {}).map(([k, v]) => [String(k).toLowerCase(), String(v ?? '')])\n);\nconst expectedToken = ($env.PHISHGUARD_N8N_AUTH_TOKEN ?? '').trim();\nif (expectedToken.length > 0) {\n  const authHeader = headers['authorization'] ?? '';\n  const expectedHeader = `Bearer ${expectedToken}`;\n  if (authHeader.length !== expectedHeader.length || authHeader !== expectedHeader) {\n    return [{\n      json: {\n        authorized: false,\n        configured: false,\n        content: '',\n        caseId: 'PG-UNAUTHORIZED'\n      }\n    }];\n  }\n}\n\nconst body = item.body && typeof item.body === 'object' ? item.body : item;\nconst webhookUrl = ($env.PHISHGUARD_DISCORD_WEBHOOK_URL ?? '').trim();\nconst caseId = typeof body.caseId === 'string' ? body.caseId.replace(/[^A-Z0-9-]/g, '').slice(0, 20) : 'PG-UNKNOWN';\nconst channel = typeof body.channel === 'string' ? body.channel.replace(/[^a-zA-Z]/g, '').slice(0, 24) : 'unknown';\nconst status = typeof body.status === 'string' ? body.status.replace(/[^a-zA-Z_]/g, '').slice(0, 32) : 'needs_human_review';\nconst isSynthetic = body.isSynthetic === true;\n\nconst tag = isSynthetic ? '[SYNTHETIC DEMO]' : '[REVIEW ESCALATION]';\nconst content = `${tag} PhishGuard case ${caseId} | channel=${channel} | status=${status}. No raw message, URL, or personal data included.`;\n\nreturn [{\n  json: {\n    authorized: true,\n    configured: webhookUrl.startsWith('https://discord.com/api/webhooks/') || webhookUrl.startsWith('https://discordapp.com/api/webhooks/'),\n    content,\n    caseId\n  }\n}];"
+      }
+    },
+    {
+      "id": "node-if-discord-configured",
+      "name": "Discord Configured?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-discord",
+              "leftValue": "={{ $json.configured }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "node-send-discord",
+      "name": "Send Discord Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        920,
+        200
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.PHISHGUARD_DISCORD_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ content: $json.content }) }}",
+        "options": {
+          "timeout": 3000
+        }
+      }
+    },
+    {
+      "id": "node-respond-sent",
+      "name": "Respond Alert Status",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1180,
+        200
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { sent: !$json.error, caseId: $('Sanitize Alert Metadata').first().json.caseId } }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "node-respond-unconfigured",
+      "name": "Respond Unconfigured",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        920,
+        400
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { sent: false, reason: 'discord_webhook_not_configured' } }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Discord Alert Trigger": {
+      "main": [
+        [
+          {
+            "node": "Sanitize Alert Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sanitize Alert Metadata": {
+      "main": [
+        [
+          {
+            "node": "Discord Configured?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Discord Configured?": {
+      "main": [
+        [
+          {
+            "node": "Send Discord Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Unconfigured",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Discord Alert": {
+      "main": [
+        [
+          {
+            "node": "Respond Alert Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

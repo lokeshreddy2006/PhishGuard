@@ -1,0 +1,5 @@
+### Safe typed error thrown by the human review queue for authorization or state issues.
+exception: ReviewAccessException
+fields:
+  code: String
+  message: String

@@ -1,0 +1,5 @@
+### Aggregated count of escalated review cases for a single channel.
+class: ChannelTrendBucket
+fields:
+  channel: ScanChannel
+  count: int

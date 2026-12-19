@@ -1,0 +1,5 @@
+### Safe typed error thrown when a scan request fails server-side validation.
+exception: ScanValidationException
+fields:
+  code: String
+  message: String

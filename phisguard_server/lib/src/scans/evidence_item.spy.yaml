@@ -1,0 +1,8 @@
+### Individual finding returned by the n8n scam-detection workflow.
+class: EvidenceItem
+fields:
+  code: String
+  label: String
+  detail: String
+  severity: EvidenceSeverity
+  source: String

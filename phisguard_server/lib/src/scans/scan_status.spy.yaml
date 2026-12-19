@@ -1,0 +1,11 @@
+### Lifecycle status for a PhishGuard message scan or review case.
+enum: ScanStatus
+values:
+  ### n8n returned a valid schema v1 analysis result.
+  - analysisCompleted
+  ### n8n is not configured, unreachable, timed out, or returned invalid output.
+  - analysisUnavailable
+  ### n8n flagged the message as ambiguous and requiring human review.
+  - needsHumanReview
+  ### An authorized reviewer recorded a final decision for the queued case.
+  - reviewCompleted

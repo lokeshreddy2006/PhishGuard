@@ -1,0 +1,7 @@
+### Severity label attached to an evidence item from n8n.
+enum: EvidenceSeverity
+values:
+  - unknown
+  - info
+  - caution
+  - warning

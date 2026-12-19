@@ -1,0 +1,9 @@
+### Transient result returned by the Serverpod Gnani AI voice proxy.
+class: VoiceTranscriptionResult
+fields:
+  status: String
+  transcript: String
+  languageCode: String?
+  errorCode: String?
+  message: String
+  providerConfigured: bool

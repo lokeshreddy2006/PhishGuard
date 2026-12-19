@@ -1,0 +1,11 @@
+### Supported message channels accepted by the PhishGuard scan endpoint.
+enum: ScanChannel
+values:
+  - sms
+  - whatsapp
+  - telegram
+  - email
+  - jobOffer
+  - suspiciousLink
+  - screenshotManual
+  - voiceManual

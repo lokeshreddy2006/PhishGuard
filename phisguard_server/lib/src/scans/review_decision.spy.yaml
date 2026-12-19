@@ -1,0 +1,6 @@
+### Decision recorded by an authorized human reviewer.
+enum: ReviewDecision
+values:
+  - confirmedScam
+  - inconclusive
+  - noThreatObserved

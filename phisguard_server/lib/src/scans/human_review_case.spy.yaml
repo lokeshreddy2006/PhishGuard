@@ -1,0 +1,23 @@
+### Minimal persisted record for cases escalated to human review.
+### Full raw message text and secrets are intentionally never stored.
+class: HumanReviewCase
+table: human_review_case
+fields:
+  caseId: String
+  channel: ScanChannel
+  redactedExcerpt: String
+  reasonForReview: String
+  status: ReviewStatus
+  reviewDecision: ReviewDecision?
+  reviewerNote: String?
+  reviewerUserId: String?
+  isSynthetic: bool
+  createdAt: DateTime
+  updatedAt: DateTime
+  reviewedAt: DateTime?
+indexes:
+  human_review_case_id_unique:
+    fields: caseId
+    unique: true
+  human_review_case_status_idx:
+    fields: status

@@ -1,0 +1,11 @@
+### Transient scan request forwarded from Flutter to Serverpod and n8n.
+### Raw message text is not stored in PostgreSQL for standard scans.
+class: ScanRequest
+fields:
+  channel: ScanChannel
+  messageText: String
+  senderDisplay: String?
+  senderEmail: String?
+  subject: String?
+  targetUrl: String?
+  isSynthetic: bool

@@ -1,0 +1,8 @@
+### Reputation status for a sender or extracted link.
+### Unknown or unchecked indicators must always remain unknown.
+enum: ReputationStatus
+values:
+  - unknown
+  - flagged
+  - suspicious
+  - noKnownIssue

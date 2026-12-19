@@ -1,0 +1,15 @@
+### Aggregated, privacy-safe community trend counts derived from `human_review_case`.
+### Contains counts only — never raw messages, excerpts, URLs, or user IDs.
+class: ScamTrendSummary
+fields:
+  totalEscalatedCases: int
+  syntheticCases: int
+  realCases: int
+  pendingCases: int
+  completedCases: int
+  confirmedScamCases: int
+  inconclusiveCases: int
+  noThreatObservedCases: int
+  channelBuckets: List<ChannelTrendBucket>
+  dataNotice: String
+  generatedAt: DateTime

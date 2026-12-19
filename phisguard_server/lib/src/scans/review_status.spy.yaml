@@ -1,0 +1,5 @@
+### Queue state for a human review case.
+enum: ReviewStatus
+values:
+  - pending
+  - completed

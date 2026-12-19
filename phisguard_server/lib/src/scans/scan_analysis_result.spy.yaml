@@ -1,0 +1,14 @@
+### Structured response returned to Flutter by the Serverpod scan endpoint.
+class: ScanAnalysisResult
+fields:
+  schemaVersion: String
+  status: ScanStatus
+  summary: String
+  evidenceItems: List<EvidenceItem>
+  linkFindings: List<LinkFinding>
+  reviewNeeded: bool
+  reviewCaseId: String?
+  reviewQueueStatus: String?
+  analyzedAt: DateTime
+  n8nConfigured: bool
+  errorCode: String?

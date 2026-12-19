@@ -1,0 +1,7 @@
+### Safe, non-clickable link reputation finding.
+class: LinkFinding
+fields:
+  defangedUrl: String
+  reputationStatus: ReputationStatus
+  source: String
+  detail: String
